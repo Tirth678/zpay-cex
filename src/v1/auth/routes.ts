@@ -1,11 +1,12 @@
 import { Elysia } from 'elysia'
 import jwt from '@elysiajs/jwt'
-import { AuthService } from './auth.service'
-import { signUpDto, signInDto, authResponse, authErrorResponse } from './auth.model'
+import { AuthService } from './service'
+import { signUpDto, signInDto, authResponse, authErrorResponse } from './schema'
 
-export const authController = new Elysia({ prefix: '/auth/v1' })
+export function createAuthController(secret: string) {
+  return new Elysia({ prefix: '/auth/v1' })
 
-.use(jwt({ name: 'jwt', secret: process.env.JWT_SECRET! }))
+.use(jwt({ name: 'jwt', secret }))
 
 .post('/signup', async ({ body, jwt }) => {
     const service = new AuthService(jwt.sign)
@@ -37,3 +38,4 @@ export const authController = new Elysia({ prefix: '/auth/v1' })
 	  409: authErrorResponse
     }
   })
+}

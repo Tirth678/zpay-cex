@@ -1,13 +1,17 @@
 import { node } from "@elysia/node";
 import { Elysia } from "elysia";
-import { authController } from './modules/auth/auth.controller'
+import service from "../service.ts";
+import { createAuthController } from './v1/auth/routes'
+import { createExchangeModule } from './v1/exchange/routes'
 import { listUsers } from "./prisma/users";
 
-const port = 3000;
+const jwtSecret = service.input().jwtSecret.expose();
+const port = service.port();
 
 const app = new Elysia({ adapter: "Bun" in globalThis ? undefined : node() })
 
-.use(authController)
+.use(createAuthController(jwtSecret))
+.use(createExchangeModule(jwtSecret))
   
 .get("/", () => {
     return {

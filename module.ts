@@ -1,10 +1,12 @@
 import { appRoot } from "@prisma/composer";
+import { variable } from "@prisma/composer-prisma-cloud";
 import { postgres } from "@prisma/composer-prisma-cloud/orm";
 
 import { appContract } from "./src/prisma/composer.ts";
 import app from "./service.ts";
 
 export default appRoot("server", ({ provision }) => {
+  const jwtSecret = provision(variable.secret({ name: "JWT_SECRET" }));
   const database = provision(
     postgres({
       name: "database",
@@ -15,5 +17,5 @@ export default appRoot("server", ({ provision }) => {
     { id: "database" },
   );
 
-  provision(app, { deps: { database } });
+  provision(app, { input: { jwtSecret }, deps: { database } });
 });

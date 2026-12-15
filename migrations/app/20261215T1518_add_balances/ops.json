@@ -1,0 +1,247 @@
+[
+  {
+    "id": "table.Balance",
+    "label": "Create table \"Balance\"",
+    "summary": "Creates table \"Balance\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "Balance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Balance\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Balance\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Balance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Balance\"",
+        "sql": "CREATE TABLE \"public\".\"Balance\" (\n  \"asset\" text NOT NULL,\n  \"available\" int4 DEFAULT 0 NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"reserved\" int4 DEFAULT 0 NOT NULL,\n  \"userId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Balance\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"Balance\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Balance\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.Balance.Balance_userId_asset_key",
+    "label": "Add unique constraint on \"Balance\" (userId, asset)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "Balance_userId_asset_key",
+        "table": "Balance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"Balance_userId_asset_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Balance_userId_asset_key",
+          "public",
+          "\"public\".\"Balance\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"Balance_userId_asset_key\" on \"Balance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"Balance_userId_asset_key\"",
+        "sql": "ALTER TABLE \"public\".\"Balance\" ADD CONSTRAINT \"Balance_userId_asset_key\" UNIQUE (\"userId\", \"asset\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"Balance_userId_asset_key\" exists on (userId, asset)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "Balance_userId_asset_key",
+          "public",
+          "\"public\".\"Balance\"",
+          "u",
+          "[\"userId\",\"asset\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Balance.Balance_asset_idx_722d5b64",
+    "label": "Create index \"Balance_asset_idx_722d5b64\" on \"Balance\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Balance_asset_idx_722d5b64",
+        "table": "Balance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Balance_asset_idx_722d5b64\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Balance_asset_idx_722d5b64\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Balance_asset_idx_722d5b64\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Balance_asset_idx_722d5b64\"",
+        "sql": "CREATE INDEX \"Balance_asset_idx_722d5b64\" ON \"public\".\"Balance\" (\"asset\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Balance_asset_idx_722d5b64\" exists on \"Balance\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Balance_asset_idx_722d5b64\"",
+          "i",
+          "I",
+          "\"public\".\"Balance\"",
+          "btree",
+          "[\"asset\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.Balance.Balance_userId_idx_a489d58a",
+    "label": "Create index \"Balance_userId_idx_a489d58a\" on \"Balance\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "Balance_userId_idx_a489d58a",
+        "table": "Balance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Balance_userId_idx_a489d58a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"Balance_userId_idx_a489d58a\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Balance_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Balance_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"Balance_userId_idx_a489d58a\" ON \"public\".\"Balance\" (\"userId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Balance_userId_idx_a489d58a\" exists on \"Balance\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"Balance_userId_idx_a489d58a\"",
+          "i",
+          "I",
+          "\"public\".\"Balance\"",
+          "btree",
+          "[\"userId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.Balance.Balance_userId_fkey",
+    "label": "Add foreign key \"Balance_userId_fkey\" on \"Balance\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "Balance_userId_fkey",
+        "table": "Balance"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"Balance_userId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "Balance_userId_fkey",
+          "public",
+          "\"public\".\"Balance\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"Balance_userId_fkey\" on \"Balance\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"Balance_userId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"Balance\"\nADD CONSTRAINT \"Balance_userId_fkey\"\nFOREIGN KEY (\"userId\")\nREFERENCES \"public\".\"User\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"Balance_userId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "Balance_userId_fkey",
+          "public",
+          "\"public\".\"Balance\"",
+          "f",
+          "[\"userId\"]",
+          "\"public\".\"User\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

@@ -4,7 +4,7 @@ import { defineConfig as composer } from "@prisma/composer/config";
 import { nodeBuild } from "@prisma/composer/node/control";
 import { prismaCloud, prismaState } from "@prisma/composer-prisma-cloud/control";
 import dotenv from 'dotenv';
-dotenv.config()
+dotenv.config({ path: "./server/.env" })
 
 export default definePrismaConfig({
   skills: {

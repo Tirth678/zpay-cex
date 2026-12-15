@@ -6,6 +6,19 @@ model User {
   password  String
   createdAt DateTime @default(now())
   orders    Order[]
+  balances  Balance[]
+}
+
+model Balance {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  asset     String
+  available Int      @default(0)
+  reserved  Int      @default(0)
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, asset])
+  @@index([asset])
 }
 
 model Stock {

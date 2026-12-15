@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'98fa6bd57c043ad6b355a6b76b5f67fead4733c94f58c38a6f59210651f2e395'>;
+  StorageHashBase<'d0cfcfa196fd953877687e5c4b59cf982e7bd8f2f46cc9d8a08450df72e679a9'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'acce1918cc027c4643d54a338c3244818bcb05a68c5bf3bee655dc1ed12e8310'>;
@@ -327,6 +327,15 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_Balance = {
+    asset: FieldOutputTypes['public']['Balance']['asset'];
+    available: FieldOutputTypes['public']['Balance']['available'];
+    id: FieldOutputTypes['public']['Balance']['id'];
+    reserved: FieldOutputTypes['public']['Balance']['reserved'];
+    userId: FieldOutputTypes['public']['Balance']['userId'];
+    user: public_User;
+    readonly [RelationKeys]?: 'user';
+  };
   export type public_Fill = {
     buyOrderId: FieldOutputTypes['public']['Fill']['buyOrderId'];
     createdAt: FieldOutputTypes['public']['Fill']['createdAt'];
@@ -370,13 +379,15 @@ export namespace Models {
     id: FieldOutputTypes['public']['User']['id'];
     password: FieldOutputTypes['public']['User']['password'];
     username: FieldOutputTypes['public']['User']['username'];
+    balances: public_Balance[];
     orders: public_Order[];
-    readonly [RelationKeys]?: 'orders';
+    readonly [RelationKeys]?: 'balances' | 'orders';
   };
 }
 
 export declare const models: {
   public: {
+    Balance: Models.public_Balance;
     Fill: Models.public_Fill;
     Order: Models.public_Order;
     Stock: Models.public_Stock;
@@ -402,6 +413,82 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly Balance: {
+              columns: {
+                readonly asset: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly available: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly reserved: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['userId', 'asset'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Balance_asset_idx_722d5b64';
+                  readonly prefix: 'Balance_asset_idx';
+                  readonly columns: readonly ['asset'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Balance_userId_idx_a489d58a';
+                  readonly prefix: 'Balance_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Balance';
+                    readonly columns: readonly ['userId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Fill: {
               columns: {
                 readonly buyOrderId: {
@@ -730,6 +817,7 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly Balance: { readonly namespace: 'public' & NamespaceId; readonly model: 'Balance' };
     readonly Fill: { readonly namespace: 'public' & NamespaceId; readonly model: 'Fill' };
     readonly Order: { readonly namespace: 'public' & NamespaceId; readonly model: 'Order' };
     readonly Stock: { readonly namespace: 'public' & NamespaceId; readonly model: 'Stock' };
@@ -739,6 +827,52 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly Balance: {
+            readonly fields: {
+              readonly asset: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly available: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly reserved: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly user: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['userId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'Balance';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly asset: { readonly column: 'asset' };
+                readonly available: { readonly column: 'available' };
+                readonly id: { readonly column: 'id' };
+                readonly reserved: { readonly column: 'reserved' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Fill: {
             readonly fields: {
               readonly buyOrderId: {
@@ -999,6 +1133,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly balances: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Balance';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['userId'];
+                };
+              };
               readonly orders: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
