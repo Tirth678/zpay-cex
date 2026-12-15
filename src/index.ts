@@ -3,10 +3,7 @@ import { Elysia } from "elysia";
 import { authController } from './modules/auth/auth.controller'
 import { listUsers } from "./prisma/users";
 
-const rawPort = (process.env.PORT ?? "").trim();
-const parsedPort = rawPort.length > 0 ? Number(rawPort) : Number.NaN;
-const port =
-  Number.isInteger(parsedPort) && parsedPort >= 0 && parsedPort <= 65535 ? parsedPort : 3000;
+const port = 3000;
 
 const app = new Elysia({ adapter: "Bun" in globalThis ? undefined : node() })
 
@@ -14,7 +11,7 @@ const app = new Elysia({ adapter: "Bun" in globalThis ? undefined : node() })
   
 .get("/", () => {
     return {
-      message: "Elysia Server active",
+      message: "Elysia Server active on port 3000",
     };
   })
 
@@ -26,12 +23,12 @@ const app = new Elysia({ adapter: "Bun" in globalThis ? undefined : node() })
 
     if (!users) {
       set.status = 500;
-      return { error: "Could not query users. Check the server log for the error." };
+      return { error: "Could not query users." };
     }
 
     return users;
   })
 
-.listen({ port, hostname: "0.0.0.0" });
+.listen({ port });
 
-console.log(`Server running at http://localhost:${app.server?.port ?? port}`);
+console.log(`Server running at http://localhost:${port}`);

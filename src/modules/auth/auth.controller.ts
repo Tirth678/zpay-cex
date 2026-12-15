@@ -3,11 +3,11 @@ import jwt from '@elysiajs/jwt'
 import { AuthService } from './auth.service'
 import { signUpDto, signInDto, authResponse, authErrorResponse } from './auth.model'
 
-export const authController = new Elysia({ prefix: '/auth' })
+export const authController = new Elysia({ prefix: '/auth/v1' })
 
-  .use(jwt({ name: 'jwt', secret: process.env.JWT_SECRET! }))
+.use(jwt({ name: 'jwt', secret: process.env.JWT_SECRET! }))
 
-  .post('/signup', async ({ body, jwt }) => {
+.post('/signup', async ({ body, jwt }) => {
     const service = new AuthService(jwt.sign)
     const { user, token } = await service.signUp(body.username, body.password)
     return { token, user }
@@ -16,7 +16,7 @@ export const authController = new Elysia({ prefix: '/auth' })
     response: authResponse
   })
   
-  .post('/signin', async ({ body, jwt, set }) => {
+.post('/signin', async ({ body, jwt, set }) => {
     const service = new AuthService(jwt.sign)
     try {
       const { user, token } = await service.signIn(body.username, body.password)
