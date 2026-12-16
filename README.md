@@ -165,7 +165,7 @@ body.
 
 `side` is `BUY` or `SELL`. A limit order can rest on the book if it does not
 cross an opposing order. When it crosses, trades execute at the resting order's
-price. Price priority is followed by order ID (earlier order first).
+price. Matching follows price-time priority (earlier order first).
 
 ### Market order
 
@@ -245,6 +245,10 @@ This sequence covers `LIMIT BUY`, `LIMIT SELL`, `MARKET BUY`, and `MARKET SELL`
 in two matched trades. Run it against a local Composer environment and a test
 market with no unrelated open orders.
 
+A Postman collection and environment for this walkthrough can be found in
+`postman/zpay-exchange-collection.json` and `postman/zpay-exchange-env.json`.
+Import these files into Postman to get started quickly.
+
 ### Environment variables
 
 Create a Postman environment with:
@@ -265,8 +269,29 @@ the matching variable. For example, a Postman Tests script can use:
 pm.environment.set("limitBuyerToken", pm.response.json().token);
 ```
 
-Before the trades, create the market and test balances through a trusted local
-setup process. Use these starting balances:
+### Setup: create market and balances
+
+Before the trades, create the market and test balances. A ready-to-use SQL script
+is provided in `postman/setup-market-balances.sql`. Apply it to your local
+database after Composer starts:
+
+```bash
+# Get the local DATABASE_URL from Composer
+bun prisma dev url server.app --database
+
+# Apply the setup script
+psql "$DATABASE_URL" -f postman/setup-market-balances.sql
+```
+
+**Important**: After signing up users, check the returned user IDs and update the
+`userId` values in the SQL script to match your actual signup responses.
+
+The script creates:
+
+- A test market with symbol `XYZ`
+- Balances for four test users matching the walkthrough requirements
+
+Starting balances after setup:
 
 | Account | `USD` available | Base asset available |
 |---|---:|---:|
@@ -274,9 +299,6 @@ setup process. Use these starting balances:
 | Market seller | 0 | 5 |
 | Limit seller | 0 | 3 |
 | Market buyer | 1,000 | 0 |
-
-Create a zero balance row for each account/asset pair as well. Balances are not
-created automatically by signup.
 
 ### Trade 1: market sell matches a limit buy
 
@@ -400,14 +422,16 @@ Use each account's token for these requests:
 Each fill is persisted in the `Fill` table. The first fill should be quantity 2
 at price 100; the second should be quantity 3 at price 120.
 
+## Design notes
+
+**Database-backed order book.** Orders, fills, and balances are persisted in
+PostgreSQL. The `Map` used by the depth endpoint is a temporary per-request
+aggregation rebuilt from database rows; losing process memory does not lose the
+order book. This provides durability and simplicity at the cost of performance.
+
 ## Current limitations
 
-1. **No in-memory order book is the source of truth.** Orders, fills, and
-   balances are persisted in PostgreSQL. The `Map` used by the depth endpoint
-   is a temporary per-request aggregation rebuilt from database rows; losing
-   process memory does not lose the order book. Funding and market setup still
-   require a separate trusted workflow.
-2. **Matching throughput is serialized per market.** Order placement locks the
+1. **Matching throughput is serialized per market.** Order placement locks the
    market's `Stock` row inside a transaction. This lets instances sharing the
    same PostgreSQL database coordinate matching, but orders for one symbol are
    processed one at a time. More API replicas do not remove that matching
@@ -416,3 +440,56 @@ at price 100; the second should be quantity 3 at price 120.
 
 V1 does not include fees, market-order price protection, deposits/withdrawals,
 idempotency keys, trade history endpoints, or a dedicated matching queue.
+
+## V2 plan
+
+Future iterations aim to address the current limitations:
+
+- **Decoupled matching engine**: Move matching logic to a dedicated service with
+  an in-memory order book, using an event log for persistence and replay.
+- **Concurrent matching**: Remove the per-market serialization bottleneck with
+  lock-free data structures or finer-grained locking.
+- **Event sourcing**: Build a durable event log for orders, fills, and balance
+  changes to enable audit trails and state reconstruction.
+
+## Testing
+
+### Postman tests
+
+In Postman, use `pm.test` assertions to validate responses. Example scenarios:
+
+- **Partial fill**: Place a limit order, then a smaller market order. Assert the
+  limit order status is `PARTIALLY_FILLED` and `filledQty` matches the market
+  order quantity.
+- **Price-time priority**: Place two limit orders at the same price with
+  different users. Assert that when a market order crosses, the earlier order
+  fills first (compare `createdAt` timestamps).
+- **Cancel releases balance**: Place a limit order, cancel it, then check
+  balances. Assert `reserved` returns to zero and `available` increases.
+- **Self-trade rejection**: Place a bid, then try to sell from the same account.
+  Assert response status is `409`.
+- **Insufficient balance**: Try to place an order with insufficient funds.
+  Assert response status is `409`.
+- **Empty book market order**: Send a market order when no opposing orders
+  exist. Assert response status is `CANCELLED` with `filledQty: 0`.
+- **Auth errors**: Send requests without a token or with an invalid token.
+  Assert response status is `401`. Use an unknown symbol and assert `404`.
+- **Notional overflow**: Place an order where `price * qty` exceeds the 32-bit
+  integer limit. Assert response status is `400`.
+
+### Automated tests
+
+For automated testing with Bun, add test files in a `tests/` directory:
+
+```bash
+bun test tests/
+```
+
+Key test scenarios:
+
+- **Concurrency**: Fire many parallel orders at one symbol and assert that total
+  balances are conserved and no balance goes negative.
+- **Balance invariants**: After each operation, verify that
+  `available + reserved` equals the total balance for each user/asset pair.
+- **Fill correctness**: Verify that each fill corresponds to exactly one buyer
+  and one seller, and that quantities match exactly.

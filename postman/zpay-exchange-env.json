@@ -1,0 +1,70 @@
+{
+  "id": "zpay-exchange-env",
+  "name": "ZPay Exchange Environment",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "default",
+      "enabled": true,
+      "description": "API base URL - run 'bun prisma dev url server.app' to get the actual URL"
+    },
+    {
+      "key": "symbol",
+      "value": "XYZ",
+      "type": "default",
+      "enabled": true,
+      "description": "Test market symbol"
+    },
+    {
+      "key": "limitBuyerToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true,
+      "description": "JWT token for limit buyer - set after signup"
+    },
+    {
+      "key": "marketSellerToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true,
+      "description": "JWT token for market seller - set after signup"
+    },
+    {
+      "key": "limitSellerToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true,
+      "description": "JWT token for limit seller - set after signup"
+    },
+    {
+      "key": "marketBuyerToken",
+      "value": "",
+      "type": "secret",
+      "enabled": true,
+      "description": "JWT token for market buyer - set after signup"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "secret",
+      "enabled": true,
+      "description": "Current user's token for verification requests"
+    },
+    {
+      "key": "username",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Username for sign-in requests"
+    },
+    {
+      "key": "orderId",
+      "value": "",
+      "type": "default",
+      "enabled": true,
+      "description": "Order ID for cancel requests"
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

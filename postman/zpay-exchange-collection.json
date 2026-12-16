@@ -1,0 +1,322 @@
+{
+  "info": {
+    "name": "ZPay Exchange",
+    "description": "Postman collection for ZPay Centralised Exchange API testing",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "{{baseUrl}}",
+      "type": "string"
+    },
+    {
+      "key": "symbol",
+      "value": "{{symbol}}",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Sign up - Limit Buyer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"limit-buyer\",\n  \"password\": \"change-this-password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/v1/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "v1", "signup"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up - Market Seller",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"market-seller\",\n  \"password\": \"change-this-password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/v1/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "v1", "signup"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up - Limit Seller",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"limit-seller\",\n  \"password\": \"change-this-password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/v1/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "v1", "signup"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign up - Market Buyer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"market-buyer\",\n  \"password\": \"change-this-password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/v1/signup",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "v1", "signup"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"change-this-password\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/v1/signin",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth", "v1", "signin"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Trade 1 - Market Sell Matches Limit Buy",
+      "item": [
+        {
+          "name": "Place Limit Buy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{limitBuyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symbol\": \"{{symbol}}\",\n  \"side\": \"BUY\",\n  \"type\": \"LIMIT\",\n  \"price\": 100,\n  \"qty\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/exchange/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["exchange", "v1", "orders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Place Market Sell",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{marketSellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symbol\": \"{{symbol}}\",\n  \"side\": \"SELL\",\n  \"type\": \"MARKET\",\n  \"qty\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/exchange/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["exchange", "v1", "orders"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Trade 2 - Market Buy Matches Limit Sell",
+      "item": [
+        {
+          "name": "Place Limit Sell",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{limitSellerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symbol\": \"{{symbol}}\",\n  \"side\": \"SELL\",\n  \"type\": \"LIMIT\",\n  \"price\": 120,\n  \"qty\": 3\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/exchange/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["exchange", "v1", "orders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Place Market Buy",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{marketBuyerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"symbol\": \"{{symbol}}\",\n  \"side\": \"BUY\",\n  \"type\": \"MARKET\",\n  \"qty\": 5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/exchange/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["exchange", "v1", "orders"]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Verify Results",
+      "item": [
+        {
+          "name": "Get Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/exchange/v1/orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["exchange", "v1", "orders"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Balances",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/exchange/v1/balances",
+              "host": ["{{baseUrl}}"],
+              "path": ["exchange", "v1", "balances"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Market Depth",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/exchange/v1/depth/{{symbol}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["exchange", "v1", "depth", "{{symbol}}"]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel Order",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/exchange/v1/orders/{{orderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["exchange", "v1", "orders", "{{orderId}}"]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
